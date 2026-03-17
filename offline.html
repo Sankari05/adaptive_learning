@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Mode – CodeMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.status-bar { display:flex; align-items:center; gap:.75rem; justify-content:center; margin-bottom:2rem; background:var(--white); border:1.5px solid var(--gray-100); border-radius:var(--radius); padding:.85rem 1.5rem; max-width:320px; margin-left:auto; margin-right:auto; }
+.status-dot { width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); flex-shrink:0; }
+.status-dot.offline { background:var(--red); box-shadow:0 0 8px var(--red); }
+.offline-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1.25rem; }
+.offline-card { background:var(--white); border:1.5px solid var(--gray-100); border-radius:var(--radius-xl); padding:1.5rem; transition:.25s; }
+.offline-card:hover { border-color:var(--green); transform:translateY(-2px); box-shadow:var(--shadow); }
+.offline-card-hd { display:flex; align-items:center; gap:.85rem; margin-bottom:1rem; }
+.offline-icon { width:42px; height:42px; background:#d1fae5; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+.offline-title { font-weight:700; font-size:.95rem; }
+.offline-meta { color:var(--gray-400); font-size:.77rem; margin-top:.15rem; }
+.btn-access { background:var(--green); color:#fff; width:100%; padding:.65rem; border-radius:9px; border:none; font-weight:700; cursor:pointer; font-size:.85rem; font-family:'Outfit',sans-serif; transition:.2s; }
+.btn-access:hover { background:#059669; }
+.btn-delete { background:#fee2e2; color:var(--red); border:1px solid #fecaca; padding:.45rem .85rem; border-radius:8px; font-size:.78rem; cursor:pointer; font-weight:600; font-family:'Outfit',sans-serif; transition:.2s; margin-top:.5rem; width:100%; }
+.btn-delete:hover { background:var(--red); color:#fff; }
+.empty-wrap { text-align:center; padding:5rem 2rem; color:var(--gray-400); }
+.empty-icon { font-size:3rem; margin-bottom:1rem; opacity:.4; }
+</style>
+</head>
+<body>
+<nav class="navbar" id="main-nav"></nav>
+<div class="page-main">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <span class="page-header-label">// OFFLINE</span>
+      <h1>📴 Offline Mode</h1>
+      <p>Access downloaded learning materials without an internet connection</p>
+    </div>
+  </div>
+  <div class="inner">
+    <div class="status-bar">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text" style="font-size:.9rem;font-weight:500">You are currently Online</span>
+    </div>
+    <div id="empty-state" class="empty-wrap">
+      <div class="empty-icon">📭</div>
+      <p style="font-weight:700;margin-bottom:.5rem;color:var(--gray-700)">No Downloads Yet</p>
+      <p style="font-size:.88rem;line-height:1.65;max-width:360px;margin:0 auto .25rem">Go to <strong style="color:var(--blue)">Learn</strong>, select a course and click the Download button on any topic to save it for offline access.</p>
+      <button class="btn btn-primary" style="margin-top:1.5rem" onclick="window.location.href='learn.html'">📚 Browse Courses →</button>
+    </div>
+    <div class="offline-grid" id="offline-grid" style="display:none"></div>
+  </div>
+</div>
+<footer><p>© 2026 <strong>CodeMaster</strong> — All rights reserved.</p></footer>
+<div class="toast" id="toast"></div>
+
+<!-- Material viewer modal -->
+<div id="mat-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(6px);z-index:9500;align-items:center;justify-content:center;">
+  <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:24px;padding:0;max-width:640px;width:94%;max-height:86vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(26,86,219,.15);">
+    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:.75rem;">
+      <span style="font-size:1.3rem" id="mat-icon">📚</span>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:1rem" id="mat-title">Topic</div>
+        <div style="font-size:.75rem;color:#94a3b8;margin-top:.1rem" id="mat-meta">Course · Level</div>
+      </div>
+      <button onclick="closeMaterialModal()" style="background:none;border:none;font-size:1.2rem;color:#94a3b8;cursor:pointer;padding:.3rem;">✕</button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:1.5rem;" id="mat-body"></div>
+    <div style="padding:1rem 1.5rem;border-top:1px solid #e2e8f0;display:flex;gap:.75rem;justify-content:flex-end;">
+      <button onclick="closeMaterialModal()" style="background:#f1f5f9;color:#334155;border:none;border-radius:9px;padding:.6rem 1.3rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;">Close</button>
+      <button onclick="goToLearnFromModal()" style="background:#1a56db;color:#fff;border:none;border-radius:9px;padding:.6rem 1.3rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;">Open in Learn →</button>
+    </div>
+  </div>
+</div>
+<script src="nav.js"></script>
+<script>
+CM.requireAuth();
+renderNav('offline');
+initChatbot();
+
+async function renderOffline() {
+  const empty = document.getElementById('empty-state');
+  const grid  = document.getElementById('offline-grid');
+  grid.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--gray-400)">Loading downloads...</div>';
+  grid.style.display = 'grid'; empty.style.display = 'none';
+
+  const downloads = await CM.getDownloads();
+
+  if (!downloads.length) { empty.style.display='block'; grid.style.display='none'; return; }
+  empty.style.display='none'; grid.style.display='grid';
+  const levelLabel={easy:'🟢 Easy',medium:'🟡 Medium',hard:'🔴 Advanced'};
+  grid.innerHTML=downloads.map((dl,idx)=>`
+    <div class="offline-card">
+      <div class="offline-card-hd">
+        <div class="offline-icon">📥</div>
+        <div>
+          <div class="offline-title">${dl.name}</div>
+          <div class="offline-meta">${(dl.course||'').toUpperCase()} · ${levelLabel[dl.level]||dl.level||''}</div>
+        </div>
+      </div>
+      <div style="font-size:.8rem;color:var(--gray-400);margin-bottom:.85rem">✅ Available offline · Saved ${new Date(dl.saved_at||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+      <button class="btn-access" onclick="accessMaterial('${dl.name}','${dl.course}','${dl.level}')">📖 View Material</button>
+      <button class="btn-delete" onclick="deleteMaterialApi('${dl.name.replace(/'/g,"\\'")}',this)">🗑 Remove Download</button>
+    </div>`).join('');
+}
+
+// ── Material content library ──────────────────────────────────────────────
+const MATERIAL_CONTENT = {
+  // Python Easy
+  'Variables & Data Types': { icon:'🐍', intro:'Python has four core built-in data types you use constantly.', points:['<code>int</code> — whole numbers: <code>x = 42</code>','<code>float</code> — decimals: <code>pi = 3.14</code>','<code>str</code> — text: <code>name = "Alice"</code>','<code>bool</code> — true/false: <code>active = True</code>','Use <code>type(x)</code> to check a variable\'s type.'], example:'x = 10\nname = "Bob"\npi = 3.14\nflag = True\nprint(type(x))   # <class \'int\'>'},
+  'Print & Input':          { icon:'🖨️', intro:'Communicating with the user through the console.', points:['<code>print()</code> outputs text to the console','<code>input()</code> reads text entered by the user','<code>input()</code> always returns a string — cast with <code>int()</code> for numbers'], example:'name = input("Enter your name: ")\nprint("Hello,", name)'},
+  'If/Elif/Else':           { icon:'🔀', intro:'Conditional statements let your program make decisions.', points:['<code>if</code> checks a condition','<code>elif</code> checks a second condition if the first was False','<code>else</code> runs when all conditions are False','Indentation (4 spaces) defines the block'], example:'score = 75\nif score >= 90:\n    print("A")\nelif score >= 60:\n    print("B")\nelse:\n    print("C")'},
+  'For & While Loops':      { icon:'🔄', intro:'Loops let you repeat code without writing it multiple times.', points:['<code>for x in range(5)</code> — repeats 5 times (0–4)','<code>while condition</code> — repeats while condition is True','<code>break</code> exits the loop early','<code>continue</code> skips to next iteration'], example:'for i in range(3):\n    print(i)   # 0, 1, 2\n\ncount = 0\nwhile count < 3:\n    print(count)\n    count += 1'},
+  'Lists':                  { icon:'📋', intro:'Lists store multiple items in a single variable, in order.', points:['Create: <code>nums = [1, 2, 3]</code>','Access by index: <code>nums[0]</code> → 1','Add item: <code>nums.append(4)</code>','Length: <code>len(nums)</code>','Slice: <code>nums[1:3]</code> → [2, 3]'], example:'fruits = ["apple", "banana", "mango"]\nprint(fruits[0])       # apple\nfruits.append("grape")\nprint(len(fruits))     # 4'},
+  // Python Medium
+  'Functions & Scope':      { icon:'⚙️', intro:'Functions let you package reusable logic.', points:['Define with <code>def name(params):</code>','Use <code>return</code> to send back a value','Variables inside are local; outside are global','Use <code>global x</code> to modify a global inside a function'], example:'def greet(name):\n    return "Hello, " + name\n\nresult = greet("Alice")\nprint(result)  # Hello, Alice'},
+  'Dictionaries & Sets':    { icon:'📖', intro:'Dictionaries map keys to values; sets hold unique items.', points:['Dict: <code>d = {"key": "value"}</code>','Access: <code>d["key"]</code>','Add/update: <code>d["new"] = 99</code>','Set: <code>s = {1, 2, 3}</code> — no duplicates'], example:'person = {"name": "Bob", "age": 25}\nprint(person["name"])  # Bob\nperson["city"] = "Chennai"\nprint(person)'},
+  // JavaScript Easy
+  'Variables':              { icon:'🌐', intro:'JavaScript has three ways to declare variables.', points:['<code>let</code> — block-scoped, reassignable','<code>const</code> — block-scoped, cannot be reassigned','<code>var</code> — function-scoped, avoid in modern JS','Use <code>const</code> by default; <code>let</code> when you need to reassign'], example:'const name = "Alice";\nlet score = 100;\nscore = 95;  // OK\n// name = "Bob"; // Error!'},
+  'Functions':              { icon:'⚙️', intro:'Functions are reusable blocks of code in JavaScript.', points:['Declaration: <code>function add(a,b){ return a+b; }</code>','Arrow function: <code>const add = (a,b) => a+b;</code>','Functions are first-class — you can pass them around','Default params: <code>function hi(name="World"){}</code>'], example:'function square(n) {\n  return n * n;\n}\n\nconst cube = n => n ** 3;\n\nconsole.log(square(4));  // 16\nconsole.log(cube(3));    // 27'},
+  'Array Methods':          { icon:'📦', intro:'JavaScript arrays have powerful built-in methods.', points:['<code>map()</code> — transform every element','<code>filter()</code> — keep elements matching a condition','<code>reduce()</code> — combine all elements into one value','<code>forEach()</code> — iterate without returning'], example:'const nums = [1, 2, 3, 4, 5];\nconst doubled = nums.map(n => n * 2);  // [2,4,6,8,10]\nconst evens = nums.filter(n => n % 2 === 0);  // [2,4]\nconst sum = nums.reduce((acc, n) => acc + n, 0);  // 15'},
+  // Java
+  'Variables & Types':      { icon:'☕', intro:'Java is statically typed — every variable needs a declared type.', points:['<code>int</code>, <code>double</code>, <code>boolean</code>, <code>char</code> are primitives','<code>String</code> is a class (capital S)','Declare: <code>int x = 10;</code>','Java is strongly typed — no implicit conversions'], example:'int age = 25;\ndouble gpa = 3.8;\nboolean pass = true;\nString name = "Alice";\nSystem.out.println(name + " age: " + age);'},
+  // C
+  'Basics & Syntax':        { icon:'⚡', intro:'C is a systems language — fast, close to hardware.', points:['Every program starts with <code>main()</code>','Use <code>printf()</code> to print, <code>scanf()</code> to read','End every statement with <code>;</code>','Include headers with <code>#include &lt;stdio.h&gt;</code>'], example:'#include <stdio.h>\n\nint main() {\n    int x = 42;\n    printf("Value: %d\\n", x);\n    return 0;\n}'},
+  // SQL
+  'SELECT Basics':          { icon:'🗄️', intro:'SELECT is the foundation of SQL — it retrieves data from tables.', points:['<code>SELECT * FROM table</code> — get all columns','<code>WHERE</code> filters rows','<code>ORDER BY col DESC</code> sorts results','<code>LIMIT n</code> restricts the number of rows'], example:'SELECT name, score\nFROM students\nWHERE score >= 60\nORDER BY score DESC\nLIMIT 10;'},
+};
+
+const LEVEL_LABELS = { easy:'🟢 Easy', medium:'🟡 Medium', hard:'🔴 Advanced' };
+const COURSE_LABELS = { python:'Python', java:'Java', js:'JavaScript', c:'C Language', cpp:'C++', sql:'SQL' };
+let _modalCourse = '', _modalLevel = '';
+
+function accessMaterial(name, course, level) {
+  _modalCourse = course; _modalLevel = level;
+  const content = MATERIAL_CONTENT[name];
+  const courseLabel = COURSE_LABELS[course] || course.toUpperCase();
+  const levelLabel  = LEVEL_LABELS[level] || level;
+
+  document.getElementById('mat-title').textContent = name;
+  document.getElementById('mat-meta').textContent  = courseLabel + ' · ' + levelLabel;
+  document.getElementById('mat-icon').textContent  = content ? content.icon : '📚';
+
+  const body = document.getElementById('mat-body');
+  if (content) {
+    body.innerHTML =
+      '<p style="color:#475569;font-size:.92rem;line-height:1.7;margin-bottom:1.1rem">' + content.intro + '</p>' +
+      '<ul style="padding-left:1.2rem;margin-bottom:1.1rem;display:flex;flex-direction:column;gap:.45rem">' +
+        content.points.map(p => '<li style="font-size:.88rem;color:#334155;line-height:1.6">' + p + '</li>').join('') +
+      '</ul>' +
+      '<div style="background:#1e1e2e;border-radius:10px;padding:1rem 1.1rem;overflow-x:auto;">' +
+        '<div style="font-size:.68rem;font-weight:700;color:#585b70;font-family:monospace;letter-spacing:.08em;margin-bottom:.6rem;text-transform:uppercase;">Example</div>' +
+        '<pre style="font-family:\'JetBrains Mono\',monospace;font-size:.82rem;color:#cdd6f4;margin:0;white-space:pre-wrap;line-height:1.6">' + content.example + '</pre>' +
+      '</div>';
+  } else {
+    body.innerHTML =
+      '<div style="text-align:center;padding:2rem 1rem;color:#94a3b8;">' +
+        '<div style="font-size:2rem;margin-bottom:.75rem">📄</div>' +
+        '<p style="font-weight:700;margin-bottom:.4rem;color:#334155">' + name + '</p>' +
+        '<p style="font-size:.88rem;line-height:1.65">This material is stored locally on your device.<br>It is available even without an internet connection.</p>' +
+        '<div style="margin-top:1rem;background:#f1f5f9;border-radius:9px;padding:.85rem;font-size:.82rem;color:#1a56db;font-family:monospace">✅ Saved for offline · ' + courseLabel + ' › ' + levelLabel + '</div>' +
+      '</div>';
+  }
+
+  document.getElementById('mat-modal').style.display = 'flex';
+}
+
+function closeMaterialModal() {
+  document.getElementById('mat-modal').style.display = 'none';
+}
+
+function goToLearnFromModal() {
+  // Navigate to learn.html selecting the right course/level
+  const ctx = { course: _modalCourse, level: _modalLevel, topic: document.getElementById('mat-title').textContent };
+  localStorage.setItem('cm_revise_context', JSON.stringify(ctx));
+  window.location.href = 'learn.html';
+}
+
+// Close modal on backdrop click
+document.getElementById('mat-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeMaterialModal();
+});
+// ── End material content library ──────────────────────────────────────────
+
+async function deleteMaterialApi(name, btn) {
+  btn.disabled = true; btn.textContent = 'Removing...';
+  const r = await CM.deleteDownload(name);
+  if (r.ok) { showToast('🗑 Material removed', 'info'); renderOffline(); }
+  else { showToast('Could not remove material', 'error'); btn.disabled = false; btn.textContent = '🗑 Remove Download'; }
+}
+
+// Online/offline detection
+window.addEventListener('online', () => {
+  document.getElementById('status-dot').classList.remove('offline');
+  document.getElementById('status-text').textContent = 'You are currently Online';
+});
+window.addEventListener('offline', () => {
+  document.getElementById('status-dot').classList.add('offline');
+  document.getElementById('status-text').textContent = 'Offline — Local materials available';
+});
+if (!navigator.onLine) {
+  document.getElementById('status-dot').classList.add('offline');
+  document.getElementById('status-text').textContent = 'Offline — Local materials available';
+}
+
+renderOffline();
+</script>
+</body>
+</html>

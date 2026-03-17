@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn – CodeMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.course-card {
+  background: var(--white); border: 2px solid var(--gray-100); border-radius: var(--radius-lg);
+  padding: 1.35rem; cursor: pointer; transition: .25s; position: relative; overflow: hidden;
+}
+.course-card::before { content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),#60a5fa);opacity:0;transition:.25s; }
+.course-card:hover { border-color: var(--blue-mid); transform: translateY(-2px); box-shadow: var(--shadow); }
+.course-card:hover::before, .course-card.active-course::before { opacity: 1; }
+.course-card.active-course { border-color: var(--blue); background: var(--blue-pale); }
+.course-icon { font-size: 1.75rem; margin-bottom: .6rem; }
+.course-name { font-weight: 700; font-size: .95rem; margin-bottom: .2rem; }
+.course-sub { font-size: .75rem; color: var(--gray-400); }
+
+.diff-tabs { display: flex; border-bottom: 1.5px solid var(--gray-100); background: var(--white); margin-bottom: 0; overflow: hidden; }
+.diff-tab { padding: .9rem 1.5rem; cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--gray-400); transition: .2s; border-bottom: 2.5px solid transparent; white-space: nowrap; }
+.diff-tab:hover { color: var(--gray-700); }
+.diff-tab.active { color: var(--blue); border-bottom-color: var(--blue); background: var(--blue-pale); }
+
+.learn-content-wrap { background: var(--white); border: 1.5px solid var(--gray-100); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+.diff-panel { display: none; padding: 1.5rem; }
+.diff-panel.active { display: block; }
+.diff-desc { font-size: .83rem; color: var(--gray-400); margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--gray-100); }
+
+.topic-row {
+  display: flex; align-items: center; gap: 1rem; padding: .9rem 1rem;
+  background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius);
+  margin-bottom: .6rem; transition: .2s;
+}
+.topic-row:hover { border-color: var(--blue-mid); background: var(--blue-pale); }
+.topic-row-icon { font-size: 1rem; flex-shrink: 0; }
+.topic-row-info { flex: 1; }
+.topic-row-info h4 { font-size: .9rem; font-weight: 600; margin-bottom: .15rem; }
+.topic-row-info p { font-size: .77rem; color: var(--gray-400); }
+.topic-row-btns { display: flex; gap: .45rem; flex-shrink: 0; }
+.btn-topic-test { background: var(--blue-pale); color: var(--blue); border: 1px solid var(--blue-mid); border-radius: 7px; padding: .35rem .8rem; font-size: .77rem; font-weight: 700; cursor: pointer; transition: .2s; font-family:'Outfit',sans-serif; }
+.btn-topic-test:hover { background: var(--blue); color: #fff; }
+.btn-topic-dl { background: #d1fae5; color: #059669; border: 1px solid #a7f3d0; border-radius: 7px; padding: .35rem .8rem; font-size: .77rem; font-weight: 700; cursor: pointer; transition: .2s; font-family:'Outfit',sans-serif; }
+.btn-topic-dl:hover { background: var(--green); color: #fff; }
+.btn-topic-dl.saved { background: var(--green); color: #fff; opacity: .7; cursor: default; }
+</style>
+</head>
+<body>
+<nav class="navbar" id="main-nav"></nav>
+<div class="page-main">
+  <!-- Back-to-practice banner — shown only when coming from Revise Chapter -->
+  <div id="revise-banner" style="display:none;background:linear-gradient(90deg,#eff6ff,#dbeafe);border-bottom:1.5px solid #bfdbfe;padding:.75rem 2rem;">
+    <div style="max-width:1140px;margin:0 auto;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <span style="font-size:1rem">📖</span>
+      <span style="font-size:.88rem;color:#1e40af;font-weight:600" id="revise-banner-text">Reviewing chapter for your practice problem</span>
+      <button onclick="backToPractice()" style="margin-left:auto;background:#1a56db;color:#fff;border:none;border-radius:8px;padding:.42rem 1.1rem;font-weight:700;font-size:.83rem;cursor:pointer;font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:.4rem;">← Back to Practice</button>
+    </div>
+  </div>
+  <div class="page-header">
+    <div class="page-header-inner">
+      <span class="page-header-label">// LEARN</span>
+      <h1>📚 Learning Center</h1>
+      <p>Select a course and difficulty level — materials adapt to your knowledge</p>
+    </div>
+  </div>
+  <div class="inner">
+    <div class="course-grid" id="course-grid">
+      <div class="course-card active-course" data-course="python" onclick="selectCourse(this,'python')"><div class="course-icon">🐍</div><div class="course-name">Python</div><div class="course-sub">Beginner Friendly</div></div>
+      <div class="course-card" data-course="java" onclick="selectCourse(this,'java')"><div class="course-icon">☕</div><div class="course-name">Java</div><div class="course-sub">Object Oriented</div></div>
+      <div class="course-card" data-course="c" onclick="selectCourse(this,'c')"><div class="course-icon">⚡</div><div class="course-name">C Language</div><div class="course-sub">Systems Programming</div></div>
+      <div class="course-card" data-course="js" onclick="selectCourse(this,'js')"><div class="course-icon">🌐</div><div class="course-name">JavaScript</div><div class="course-sub">Web Development</div></div>
+      <div class="course-card" data-course="cpp" onclick="selectCourse(this,'cpp')"><div class="course-icon">🔧</div><div class="course-name">C++</div><div class="course-sub">Competitive Coding</div></div>
+      <div class="course-card" data-course="sql" onclick="selectCourse(this,'sql')"><div class="course-icon">🗄️</div><div class="course-name">SQL</div><div class="course-sub">Databases</div></div>
+    </div>
+
+    <div class="learn-content-wrap">
+      <div class="diff-tabs">
+        <div class="diff-tab active" onclick="switchTab('easy',this)">🟢 Easy</div>
+        <div class="diff-tab" onclick="switchTab('medium',this)">🟡 Medium</div>
+        <div class="diff-tab" onclick="switchTab('hard',this)">🔴 Advanced</div>
+      </div>
+      <div class="diff-panel active" id="panel-easy">
+        <div class="diff-desc">📖 Fundamental concepts — perfect for beginners. Build your foundation here.</div>
+        <div id="topics-easy"></div>
+      </div>
+      <div class="diff-panel" id="panel-medium">
+        <div class="diff-desc">📖 Intermediate concepts — builds on the basics. Expand your skills.</div>
+        <div id="topics-medium"></div>
+      </div>
+      <div class="diff-panel" id="panel-hard">
+        <div class="diff-desc">📖 Advanced topics — for experienced coders ready for deep challenges.</div>
+        <div id="topics-hard"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer><p>© 2026 <strong>CodeMaster</strong> — All rights reserved.</p></footer>
+<div class="toast" id="toast"></div>
+<script src="nav.js"></script>
+<script>
+CM.requireAuth();
+renderNav('learn');
+initChatbot();
+
+const LEARN_DATA = {
+  python:{easy:[{n:'Variables & Data Types',d:'int, float, str, bool basics'},{n:'Print & Input',d:'Output and user input'},{n:'If/Elif/Else',d:'Conditional statements'},{n:'For & While Loops',d:'Iteration basics'},{n:'Lists',d:'Creating and indexing lists'}],medium:[{n:'Functions & Scope',d:'def, return, local vs global'},{n:'Dictionaries & Sets',d:'Key-value pairs'},{n:'File I/O',d:'Reading and writing files'},{n:'List Comprehensions',d:'Compact list building'},{n:'Error Handling',d:'try, except, finally'}],hard:[{n:'Decorators',d:'Function wrappers'},{n:'Generators',d:'yield and lazy evaluation'},{n:'OOP in Python',d:'Classes, inheritance'},{n:'Async/Await',d:'Asynchronous programming'},{n:'NumPy & Pandas Intro',d:'Data science basics'}]},
+  java:{easy:[{n:'Variables & Types',d:'Primitive types in Java'},{n:'Control Flow',d:'if/else, switch'},{n:'Methods',d:'Defining and calling'},{n:'Arrays',d:'Fixed-size collections'}],medium:[{n:'OOP Fundamentals',d:'Classes and objects'},{n:'Inheritance',d:'Extends and super'},{n:'Interfaces',d:'Abstract contracts'},{n:'Collections',d:'ArrayList, HashMap'}],hard:[{n:'Generics',d:'Type-safe collections'},{n:'Multithreading',d:'Concurrency in Java'},{n:'Design Patterns',d:'Singleton, Factory, Observer'},{n:'Java Streams',d:'Functional-style processing'}]},
+  js:{easy:[{n:'Variables',d:'var, let, const'},{n:'Functions',d:'Declaration and arrow functions'},{n:'DOM Basics',d:'querySelector, innerHTML'},{n:'Events',d:'addEventListener'}],medium:[{n:'Promises & Async',d:'Asynchronous JS'},{n:'Array Methods',d:'map, filter, reduce'},{n:'ES6+ Features',d:'Destructuring, spread, rest'},{n:'Closures',d:'Lexical scoping'}],hard:[{n:'Prototypes',d:'Prototype chain deep dive'},{n:'Event Loop',d:'Call stack and task queue'},{n:'TypeScript Basics',d:'Static typing'},{n:'WebSockets',d:'Real-time communication'}]},
+  c:{easy:[{n:'Basics & Syntax',d:'printf, scanf, data types'},{n:'Pointers Intro',d:'Memory addresses'},{n:'Arrays & Strings',d:'char arrays'},{n:'Control Flow',d:'if, for, while, switch'}],medium:[{n:'Functions & Recursion',d:'Stack memory model'},{n:'Structures',d:'struct and typedef'},{n:'Dynamic Memory',d:'malloc, calloc, free'},{n:'File I/O',d:'fopen, fread, fwrite'}],hard:[{n:'Pointers to Pointers',d:'Double pointer mechanics'},{n:'Linked Lists in C',d:'Manual memory'},{n:'Bitwise Operations',d:'Bit manipulation'},{n:'System Programming',d:'Processes and signals'}]},
+  cpp:{easy:[{n:'C++ Basics',d:'cout, cin, namespaces'},{n:'Classes & Objects',d:'OOP foundations'},{n:'STL Intro',d:'vector, string, pair'}],medium:[{n:'Templates',d:'Generic programming'},{n:'Overloading',d:'Operator overloading'},{n:'Iterators',d:'STL iterator patterns'}],hard:[{n:'Smart Pointers',d:'unique_ptr, shared_ptr'},{n:'Move Semantics',d:'rvalue references'},{n:'Competitive Tricks',d:'Fast I/O, bit tricks'}]},
+  sql:{easy:[{n:'SELECT Basics',d:'Query, filter, sort'},{n:'INSERT & UPDATE',d:'Modifying data'},{n:'JOINs',d:'Inner, Left, Right join'}],medium:[{n:'Aggregate Functions',d:'GROUP BY, HAVING'},{n:'Subqueries',d:'Nested SELECT'},{n:'Indexes',d:'Query optimization'}],hard:[{n:'Window Functions',d:'RANK, ROW_NUMBER'},{n:'Query Optimization',d:'EXPLAIN, execution plans'},{n:'Stored Procedures',d:'Procedural SQL'}]}
+};
+
+let activeCourse = 'python';
+let savedMaterials = [];   // loaded from API on init
+
+async function loadSavedMaterials() {
+  savedMaterials = await CM.getDownloads();
+  renderTopics();
+}
+
+// ── Revise-chapter context ──────────────────────────────────────────────
+const COURSE_NAMES = { python:'Python', java:'Java', c:'C Language', js:'JavaScript', cpp:'C++', sql:'SQL' };
+
+function applyReviseContext() {
+  const raw = localStorage.getItem('cm_revise_context');
+  if (!raw) return;
+  try {
+    const ctx = JSON.parse(raw);
+    // Show back banner
+    const banner = document.getElementById('revise-banner');
+    banner.style.display = 'block';
+    const cname = COURSE_NAMES[ctx.course] || ctx.course;
+    document.getElementById('revise-banner-text').textContent =
+      `Reviewing ${cname} — "${ctx.topic || 'chapter'}" for your practice problem`;
+
+    // Select course card
+    if (ctx.course) {
+      const card = document.querySelector(`.course-card[data-course="${ctx.course}"]`);
+      if (card) selectCourse(card, ctx.course);
+    }
+
+    // Switch to correct difficulty tab
+    if (ctx.level) {
+      const tab = [...document.querySelectorAll('.diff-tab')]
+        .find(t => t.textContent.toLowerCase().includes(ctx.level));
+      if (tab) switchTab(ctx.level, tab);
+    }
+
+    // Scroll + highlight the matching topic row after render
+    if (ctx.topic) {
+      setTimeout(() => {
+        const rows = document.querySelectorAll('.topic-row');
+        rows.forEach(row => {
+          const h4 = row.querySelector('h4');
+          if (h4 && h4.textContent.toLowerCase().includes(ctx.topic.toLowerCase())) {
+            row.style.borderColor = '#1a56db';
+            row.style.background = '#eff6ff';
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // Add a pulsing highlight badge
+            if (!row.querySelector('.revise-badge')) {
+              const badge = document.createElement('span');
+              badge.className = 'revise-badge';
+              badge.textContent = '📌 Revising';
+              badge.style.cssText = 'font-size:.7rem;font-weight:700;background:#1a56db;color:#fff;border-radius:100px;padding:.2rem .6rem;margin-left:.5rem;white-space:nowrap;';
+              h4.appendChild(badge);
+            }
+          }
+        });
+      }, 100);
+    }
+  } catch(e) {}
+}
+
+function backToPractice() {
+  // Clear revise context so practice.html knows to restore state
+  localStorage.removeItem('cm_revise_context');
+  window.location.href = 'practice.html';
+}
+// ── End revise-chapter context ──────────────────────────────────────────
+
+function selectCourse(el, course) {
+  document.querySelectorAll('.course-card').forEach(c => c.classList.remove('active-course'));
+  el.classList.add('active-course');
+  activeCourse = course;
+  renderTopics();
+}
+
+function switchTab(level, el) {
+  document.querySelectorAll('.diff-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.diff-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + level).classList.add('active');
+}
+
+function renderTopics() {
+  const data = LEARN_DATA[activeCourse] || LEARN_DATA.python;
+  ['easy','medium','hard'].forEach(level => {
+    const container = document.getElementById('topics-' + level);
+    container.innerHTML = (data[level] || []).map(t => {
+      const isSaved = savedMaterials.some(m => m.name === t.n && m.course === activeCourse);
+      return `<div class="topic-row">
+        <div class="topic-row-icon">📌</div>
+        <div class="topic-row-info"><h4>${t.n}</h4><p>${t.d}</p></div>
+        <div class="topic-row-btns">
+          <button class="btn-topic-test" onclick="window.location.href='practice.html'">Test →</button>
+          <button class="btn-topic-dl ${isSaved?'saved':''}" onclick="${isSaved?'':'downloadTopic(this,\''+t.n+'\',\''+activeCourse+'\',\''+level+'\')'}" ${isSaved?'disabled':''}>
+            ${isSaved ? '✓ Saved' : '⬇ Download'}
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+  });
+}
+
+async function downloadTopic(btn, name, course, level) {
+  btn.textContent = 'Saving...'; btn.disabled = true;
+  const r = await CM.saveDownload(name, course, level);
+  if (r.ok) {
+    btn.textContent = '✓ Saved'; btn.classList.add('saved');
+    savedMaterials.push({ name, course, level });
+    showToast('📴 "' + name + '" saved for offline access', 'success');
+  } else {
+    btn.textContent = '⬇ Download'; btn.disabled = false;
+    showToast(r.data.error || 'Could not save', 'error');
+  }
+}
+
+loadSavedMaterials();    // loads downloads then calls renderTopics()
+applyReviseContext();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard – CodeMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.lb-tabs-wrap { display:flex; justify-content:center; margin-bottom:2rem; }
+.lb-tabs { display:flex; background:var(--gray-50); border:1.5px solid var(--gray-100); border-radius:100px; padding:.3rem; }
+.lb-tab { padding:.55rem 1.5rem; border-radius:100px; cursor:pointer; font-weight:600; font-size:.87rem; color:var(--gray-400); transition:.2s; border:none; background:none; font-family:'Outfit',sans-serif; }
+.lb-tab.active { background:var(--blue); color:#fff; }
+.lb-table { background:var(--white); border:1.5px solid var(--gray-100); border-radius:var(--radius-xl); overflow:hidden; box-shadow:var(--shadow-sm); }
+.lb-head { display:grid; grid-template-columns:60px 1fr 130px 100px 100px; padding:.9rem 1.5rem; background:var(--gray-50); border-bottom:1.5px solid var(--gray-100); font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--gray-400); }
+.lb-row { display:grid; grid-template-columns:60px 1fr 130px 100px 100px; padding:1rem 1.5rem; border-bottom:1px solid var(--gray-100); align-items:center; transition:.2s; }
+.lb-row:last-child { border-bottom:none; }
+.lb-row:hover { background:var(--blue-pale); }
+.lb-row.top1 { background:linear-gradient(90deg,#fffbeb,var(--white)); }
+.lb-row.top2 { background:linear-gradient(90deg,#f8fafc,var(--white)); }
+.lb-row.top3 { background:linear-gradient(90deg,#fff7ed,var(--white)); }
+.rank { font-family:'JetBrains Mono',monospace; font-weight:800; font-size:1rem; }
+.rank.r1 { color:#f59e0b; }
+.rank.r2 { color:#94a3b8; }
+.rank.r3 { color:#cd7c2a; }
+.lb-user { display:flex; align-items:center; gap:.75rem; }
+.lb-avatar { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; color:#fff; flex-shrink:0; }
+.lb-name { font-weight:700; font-size:.9rem; color:var(--gray-900); }
+.lb-flag { color:var(--gray-400); font-size:.78rem; margin-top:.1rem; }
+.lb-score-val { font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--blue); font-size:.95rem; }
+.lb-solved-val { color:var(--gray-500); font-size:.88rem; }
+.lb-streak-val { color:var(--orange); font-size:.88rem; font-family:'JetBrains Mono',monospace; font-weight:700; }
+@media(max-width:640px) { .lb-head,.lb-row { grid-template-columns:48px 1fr 100px; } .lb-head div:nth-child(4),.lb-head div:nth-child(5),.lb-row > *:nth-child(4),.lb-row > *:nth-child(5) { display:none; } }
+</style>
+</head>
+<body>
+<nav class="navbar" id="main-nav"></nav>
+<div class="page-main">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <span class="page-header-label">// LEADERBOARD</span>
+      <h1>🏅 Top Coders</h1>
+      <p>Daily, weekly and monthly rankings. See where you stand among the best.</p>
+    </div>
+  </div>
+  <div class="inner">
+    <div class="lb-tabs-wrap">
+      <div class="lb-tabs">
+        <button class="lb-tab active" onclick="switchLB('day',this)">Today</button>
+        <button class="lb-tab" onclick="switchLB('week',this)">This Week</button>
+        <button class="lb-tab" onclick="switchLB('month',this)">This Month</button>
+      </div>
+    </div>
+    <div class="lb-table">
+      <div class="lb-head">
+        <div>Rank</div>
+        <div>Coder</div>
+        <div>Score</div>
+        <div>Solved</div>
+        <div>Streak</div>
+      </div>
+      <div id="lb-rows"></div>
+    </div>
+  </div>
+</div>
+<footer><p>© 2026 <strong>CodeMaster</strong> — All rights reserved.</p></footer>
+<div class="toast" id="toast"></div>
+<script src="nav.js"></script>
+<script>
+CM.requireAuth();
+renderNav('leaderboard');
+initChatbot();
+
+const LB_COLORS=['#6366f1','#ec4899','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ef4444','#14b8a6','#f97316','#84cc16'];
+
+async function renderLeaderboard(period) {
+  document.getElementById('lb-rows').innerHTML = '<div style="text-align:center;padding:2rem;color:var(--gray-400)">Loading...</div>';
+  const data = await CM.getLeaderboard(period);
+  if (!data || !data.length) {
+    document.getElementById('lb-rows').innerHTML = '<div style="text-align:center;padding:2rem;color:var(--gray-400)">No data yet</div>';
+    return;
+  }
+  document.getElementById('lb-rows').innerHTML = data.map((u,i) => {
+    const rank  = u.rank || (i+1);
+    const color = LB_COLORS[i % LB_COLORS.length];
+    const flag  = u.flag || '🌍';
+    return `<div class="lb-row ${rank<=3?'top'+rank:''}">
+      <div class="rank ${rank<=3?'r'+rank:''}">${rank<=3?['🥇','🥈','🥉'][rank-1]:rank}</div>
+      <div class="lb-user">
+        <div class="lb-avatar" style="background:${color}">${u.name[0]}</div>
+        <div><div class="lb-name">${u.name}</div><div class="lb-flag">${flag}</div></div>
+      </div>
+      <div class="lb-score-val">${(u.score||0).toLocaleString()}</div>
+      <div class="lb-solved-val">${u.solved||0} solved</div>
+      <div class="lb-streak-val">🔥${u.streak||0}d</div>
+    </div>`;
+  }).join('');
+}
+
+function switchLB(period, el) {
+  document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderLeaderboard(period);
+}
+
+renderLeaderboard('day');
+</script>
+</body>
+</html>

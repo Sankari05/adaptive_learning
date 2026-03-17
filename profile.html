@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile – CodeMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.profile-banner {
+  background: linear-gradient(135deg, var(--blue) 0%, #1e40af 100%);
+  padding: 3rem 2rem 5rem; position: relative; overflow: hidden;
+}
+.profile-banner::before { content:'';position:absolute;top:-80px;right:-80px;width:350px;height:350px;background:rgba(255,255,255,.06);border-radius:50%; }
+.profile-banner::after { content:'';position:absolute;bottom:-60px;left:-40px;width:200px;height:200px;background:rgba(255,255,255,.04);border-radius:50%; }
+.profile-banner-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+
+.profile-main { max-width: 900px; margin: -3rem auto 0; padding: 0 2rem 3rem; }
+.profile-card-top {
+  background: var(--white); border: 1.5px solid var(--gray-100);
+  border-radius: var(--radius-xl); padding: 2rem; margin-bottom: 1.5rem;
+  display: flex; align-items: flex-start; gap: 2rem; flex-wrap: wrap;
+  box-shadow: var(--shadow);
+}
+.profile-avatar-wrap { position: relative; }
+.profile-avatar {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), #60a5fa);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem; font-weight: 900; color: #fff;
+  border: 4px solid var(--white); box-shadow: 0 4px 20px rgba(26,86,219,.25);
+}
+.avatar-edit {
+  position: absolute; bottom: 0; right: 0; width: 28px; height: 28px;
+  background: var(--blue); border-radius: 50%; border: 2px solid #fff;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: .7rem; color: #fff; transition: .2s;
+}
+.avatar-edit:hover { background: var(--blue-dark); }
+.profile-info { flex: 1; }
+.profile-name { font-size: 1.5rem; font-weight: 800; letter-spacing: -.5px; margin-bottom: .3rem; }
+.profile-email { color: var(--gray-400); font-size: .88rem; margin-bottom: .75rem; }
+.profile-chips { display: flex; gap: .5rem; flex-wrap: wrap; }
+.profile-actions { display: flex; gap: .75rem; align-items: flex-start; flex-wrap: wrap; }
+
+.profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media(max-width: 680px) { .profile-grid { grid-template-columns: 1fr; } .profile-card-top { flex-direction: column; align-items: center; text-align: center; } .profile-actions { justify-content: center; } }
+
+.stat-row { display: flex; align-items: center; justify-content: space-between; padding: .7rem 0; border-bottom: 1px solid var(--gray-100); }
+.stat-row:last-child { border-bottom: none; }
+.stat-row-label { font-size: .87rem; color: var(--gray-500); display: flex; align-items: center; gap: .5rem; }
+.stat-row-val { font-weight: 700; font-size: .9rem; }
+
+.edit-form { display: none; }
+.edit-form.open { display: block; }
+
+.goal-tag {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: var(--blue-pale); color: var(--blue); border: 1px solid var(--blue-mid);
+  border-radius: 100px; padding: .3rem .85rem; font-size: .8rem; font-weight: 600;
+}
+
+.level-card {
+  padding: 1.25rem; border-radius: var(--radius-lg); text-align: center;
+  border: 1.5px solid;
+}
+.level-card.slow { background: #fee2e2; border-color: #fecaca; }
+.level-card.intermediate { background: #fef3c7; border-color: #fde68a; }
+.level-card.advanced { background: #d1fae5; border-color: #a7f3d0; }
+.level-card.none { background: var(--blue-pale); border-color: var(--blue-mid); }
+.level-card-icon { font-size: 2rem; margin-bottom: .5rem; }
+.level-card-title { font-weight: 800; font-size: 1.05rem; }
+.level-card-desc { font-size: .82rem; color: var(--gray-500); margin-top: .3rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<nav class="navbar" id="main-nav"></nav>
+<div class="page-main">
+  <div class="profile-banner">
+    <div class="profile-banner-inner">
+      <p style="color:rgba(255,255,255,.7);font-size:.85rem;margin-bottom:.4rem">👤 My Profile</p>
+      <h1 style="color:#fff;font-size:1.6rem;font-weight:800">Profile & Settings</h1>
+    </div>
+  </div>
+  <div class="profile-main">
+    <!-- Top card -->
+    <div class="profile-card-top">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="prof-avatar">J</div>
+        <div class="avatar-edit" title="Change avatar">✏️</div>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name" id="prof-name">John Doe</div>
+        <div class="profile-email" id="prof-email">john@example.com</div>
+        <div class="profile-chips">
+          <span class="badge badge-blue" id="prof-level-badge">🎯 Level Unknown</span>
+          <span class="goal-tag" id="prof-goal">🎯 No goal set</span>
+          <span class="badge" id="prof-joined" style="background:var(--gray-50);color:var(--gray-500);border:1px solid var(--gray-100)">Joined recently</span>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn btn-outline btn-sm" onclick="toggleEdit()">✏️ Edit Profile</button>
+        <button class="btn btn-sm" style="background:#fee2e2;color:var(--red);border:1px solid #fecaca" onclick="if(confirm('Logout?'))CM.logout()">🚪 Logout</button>
+      </div>
+    </div>
+
+    <!-- Edit form -->
+    <div class="card edit-form" id="edit-form" style="margin-bottom:1.5rem">
+      <h3 style="font-weight:700;margin-bottom:1.25rem">✏️ Edit Profile</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="edit-name" placeholder="Your name"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="edit-email" type="email" placeholder="your@email.com" readonly style="opacity:.6;cursor:not-allowed"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Goal</label>
+        <select class="form-input form-select" id="edit-goal">
+          <option value="">Select goal</option>
+          <option value="job">Get a developer job</option>
+          <option value="compete">Competitive programming</option>
+          <option value="learn">Learn to code</option>
+          <option value="improve">Improve existing skills</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:.75rem">
+        <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+        <button class="btn btn-outline" onclick="toggleEdit()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <!-- Stats -->
+      <div class="card">
+        <h3 style="font-weight:700;margin-bottom:1.1rem">📊 My Stats</h3>
+        <div class="stat-row"><span class="stat-row-label">💻 Problems Solved</span><span class="stat-row-val" id="s-solved">47</span></div>
+        <div class="stat-row"><span class="stat-row-label">⭐ Total Score</span><span class="stat-row-val" id="s-score" style="color:var(--blue)">820 pts</span></div>
+        <div class="stat-row"><span class="stat-row-label">🔥 Current Streak</span><span class="stat-row-val" id="s-streak" style="color:var(--orange)">5 days</span></div>
+        <div class="stat-row"><span class="stat-row-label">🏆 Contests Joined</span><span class="stat-row-val" id="s-contests">3</span></div>
+        <div class="stat-row"><span class="stat-row-label">📴 Downloads</span><span class="stat-row-val" id="s-downloads">2</span></div>
+        <div class="stat-row"><span class="stat-row-label">📅 Member Since</span><span class="stat-row-val" id="s-joined" style="color:var(--gray-500)">—</span></div>
+      </div>
+
+      <!-- Knowledge Level -->
+      <div class="card">
+        <h3 style="font-weight:700;margin-bottom:1.1rem">🎯 Knowledge Level</h3>
+        <div id="level-display"></div>
+        <button class="btn btn-outline btn-full" style="margin-top:1rem" onclick="window.location.href='selftest.html'">
+          🧠 Take / Retake Self Test
+        </button>
+      </div>
+
+      <!-- Achievements -->
+      <div class="card" style="grid-column:1/-1">
+        <h3 style="font-weight:700;margin-bottom:1.1rem">🏅 Achievements</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.85rem" id="achievements-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer><p>© 2026 <strong>CodeMaster</strong> — All rights reserved.</p></footer>
+<div class="toast" id="toast"></div>
+<script src="nav.js"></script>
+<script>
+CM.requireAuth();
+renderNav('profile');
+initChatbot();
+
+const user = CM.getUser();
+let fullUser = user || {};
+
+// Fill profile from cached user first (fast)
+if (user) {
+  document.getElementById('prof-avatar').textContent = user.name[0].toUpperCase();
+  document.getElementById('prof-name').textContent   = user.name;
+  document.getElementById('prof-email').textContent  = user.email;
+  const joined = new Date(user.joined || Date.now());
+  document.getElementById('prof-joined').textContent = 'Joined ' + joined.toLocaleDateString('en-IN', {month:'short', year:'numeric'});
+}
+
+// Load full stats from API
+(async () => {
+  const stats = await CM.getStats();
+  if (!stats) return;
+
+  // Sync user level into cache
+  if (stats.level) {
+    const u = CM.getUser(); if (u) { u.level = stats.level; CM.setUser(u); }
+  }
+  const levelInfo = {
+    slow:         { cls: 'badge-red',    label: '🟡 Slow Learner' },
+    intermediate: { cls: 'badge-orange', label: '🟢 Intermediate' },
+    advanced:     { cls: 'badge-green',  label: '🔵 Advanced' },
+  };
+  const li = levelInfo[stats.level];
+  if (li) {
+    const lb = document.getElementById('prof-level-badge');
+    lb.textContent = li.label; lb.className = 'badge ' + li.cls;
+  }
+
+  // Refresh goal from server
+  const meRes = await CM.apiFetch('/api/auth/me');
+  if (meRes.ok && meRes.data.data) {
+    fullUser = meRes.data.data;
+    const goalLabels = { job:'💼 Get Dev Job', compete:'🏆 Competitive', learn:'📚 Learn to Code', improve:'⬆️ Improve Skills', other:'🎯 Other' };
+    document.getElementById('prof-goal').textContent = goalLabels[fullUser.goal] || '🎯 No goal set';
+  }
+
+  const joined = new Date(user ? user.joined : Date.now());
+  document.getElementById('s-solved').textContent    = stats.solved;
+  document.getElementById('s-score').textContent     = stats.score + ' pts';
+  document.getElementById('s-streak').textContent    = stats.streak + ' days';
+  document.getElementById('s-contests').textContent  = stats.contests || 0;
+  document.getElementById('s-downloads').textContent = stats.downloads;
+  document.getElementById('s-joined').textContent    = joined.toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
+
+  // Level card
+  const levelCards = {
+    slow:         { icon:'🌱', title:'Slow Learner',  cls:'slow',         desc:'Focus on fundamentals. Easy materials will help you build a strong base.' },
+    intermediate: { icon:'📈', title:'Intermediate',  cls:'intermediate', desc:'Good foundation! Mix Easy + Medium problems to advance.' },
+    advanced:     { icon:'🚀', title:'Advanced',      cls:'advanced',     desc:'Excellent! Challenge yourself with Hard problems and live contests.' },
+    none:         { icon:'🎯', title:'Not Set Yet',   cls:'none',         desc:'Take the Self Test to discover your knowledge level.' },
+  };
+  const lc = levelCards[stats.level || 'none'];
+  document.getElementById('level-display').innerHTML =
+    '<div class="level-card ' + lc.cls + '">' +
+    '<div class="level-card-icon">' + lc.icon + '</div>' +
+    '<div class="level-card-title">' + lc.title + '</div>' +
+    '<div class="level-card-desc">'  + lc.desc  + '</div></div>';
+})();
+
+// Level display rendered via API stats block above
+
+// Achievements — rendered after stats load
+function renderAchievements(stats) {
+  const ACHIEVEMENTS = [
+    { icon:'🔥', name:'5-Day Streak', unlocked: (stats.streak||0) >= 5 },
+    { icon:'⚡', name:'First Solve',  unlocked: (stats.solved||0) >= 1 },
+    { icon:'🎯', name:'80% Accuracy', unlocked: true },
+    { icon:'💡', name:'Hint Master',  unlocked: true },
+    { icon:'🏆', name:'Top 10',       unlocked: false },
+    { icon:'💎', name:'100 Solves',   unlocked: (stats.solved||0) >= 100 },
+    { icon:'🚀', name:'Speed Coder',  unlocked: false },
+    { icon:'🌟', name:'All Courses',  unlocked: false },
+    { icon:'👑', name:'Champion',     unlocked: false },
+    { icon:'📚', name:'Scholar',      unlocked: (stats.downloads||0) >= 1 },
+  ];
+  document.getElementById('achievements-grid').innerHTML = ACHIEVEMENTS.map(a =>
+    '<div style="background:' + (a.unlocked?'var(--blue-pale)':'var(--gray-50)') + ';border:1.5px solid ' + (a.unlocked?'var(--blue-mid)':'var(--gray-100)') + ';border-radius:var(--radius);padding:.85rem;text-align:center;opacity:' + (a.unlocked?1:.4) + ';filter:' + (a.unlocked?'none':'grayscale(1)') + ';transition:.2s">' +
+    '<div style="font-size:1.5rem">' + a.icon + '</div>' +
+    '<div style="font-size:.73rem;color:' + (a.unlocked?'var(--blue)':'var(--gray-500)') + ';margin-top:.35rem;font-weight:600">' + a.name + '</div>' +
+    (a.unlocked?'<div style="font-size:.65rem;color:var(--green);font-weight:700;margin-top:.2rem">✓ Unlocked</div>':'<div style="font-size:.65rem;color:var(--gray-400);margin-top:.2rem">Locked</div>') +
+    '</div>'
+  ).join('');
+}
+// Call with placeholder first, then update with real stats
+renderAchievements({streak:0,solved:0,downloads:0});
+CM.getStats().then(s => { if (s) renderAchievements(s); });
+
+// Edit form
+function toggleEdit() {
+  const f = document.getElementById('edit-form');
+  f.classList.toggle('open');
+  if (f.classList.contains('open')) {
+    document.getElementById('edit-name').value = user.name;
+    document.getElementById('edit-email').value = user.email;
+    document.getElementById('edit-goal').value = fullUser.goal || '';
+    f.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+async function saveProfile() {
+  const name = document.getElementById('edit-name').value.trim();
+  const goal = document.getElementById('edit-goal').value;
+  if (!name) { showToast('Name cannot be empty', 'error'); return; }
+
+  const btn = document.querySelector('.edit-form .btn-primary');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+
+  const r = await CM.updateProfile({ name, goal });
+  btn.textContent = '💾 Save Changes'; btn.disabled = false;
+
+  if (r.ok) {
+    const u = CM.getUser(); if (u) { u.name = name; CM.setUser(u); }
+    showToast('✅ Profile updated!', 'success');
+    setTimeout(() => location.reload(), 900);
+  } else {
+    showToast(r.data.error || 'Could not update profile', 'error');
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contest – CodeMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.contest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+.contest-card { background: var(--white); border: 1.5px solid var(--gray-100); border-radius: var(--radius-xl); overflow: hidden; transition: .25s; }
+.contest-card:hover { border-color: var(--blue-mid); box-shadow: var(--shadow); transform: translateY(-2px); }
+.contest-banner { height: 6px; background: linear-gradient(90deg, var(--blue), #60a5fa); }
+.contest-body { padding: 1.5rem; }
+.contest-status { font-size: .7rem; font-weight: 800; padding: .25rem .65rem; border-radius: 100px; font-family: 'JetBrains Mono', monospace; display: inline-block; margin-bottom: .75rem; }
+.status-live { background: #d1fae5; color: #059669; }
+.status-upcoming { background: #fef3c7; color: #d97706; }
+.status-ended { background: var(--gray-100); color: var(--gray-400); }
+.contest-title { font-weight: 800; font-size: 1rem; margin-bottom: .5rem; }
+.contest-meta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.contest-meta span { font-size: .78rem; color: var(--gray-400); }
+.contest-timer { font-family: 'JetBrains Mono', monospace; font-size: .9rem; color: var(--blue); font-weight: 700; margin-bottom: .75rem; }
+.contest-tags { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.c-tag { font-size: .7rem; background: var(--gray-50); border: 1px solid var(--gray-100); padding: .2rem .5rem; border-radius: 6px; color: var(--gray-500); font-family: 'JetBrains Mono', monospace; }
+</style>
+</head>
+<body>
+<nav class="navbar" id="main-nav"></nav>
+<div class="page-main">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <span class="page-header-label">// CONTEST</span>
+      <h1>🏆 Coding Contests</h1>
+      <p>Compete in daily, weekly and monthly contests. Earn points and climb the leaderboard.</p>
+    </div>
+  </div>
+  <div class="inner">
+    <div class="contest-grid">
+      <div class="contest-card">
+        <div class="contest-banner"></div>
+        <div class="contest-body">
+          <div class="contest-status status-live">🔴 LIVE NOW</div>
+          <div class="contest-title">Weekly Code Sprint #14</div>
+          <div class="contest-meta"><span>⏱️ 2h remaining</span><span>👥 847 participants</span></div>
+          <div class="contest-timer" id="timer1">01:45:23</div>
+          <div class="contest-tags"><span class="c-tag">Array Sum</span><span class="c-tag">Binary Search</span><span class="c-tag">Graph DP</span></div>
+          <button class="btn btn-primary btn-full" onclick="joinContest('Weekly Code Sprint #14')">Join Contest →</button>
+        </div>
+      </div>
+      <div class="contest-card">
+        <div class="contest-banner" style="background:linear-gradient(90deg,var(--orange),var(--red))"></div>
+        <div class="contest-body">
+          <div class="contest-status status-upcoming">🟡 UPCOMING</div>
+          <div class="contest-title">Daily Challenge – March 18</div>
+          <div class="contest-meta"><span>⏱️ Starts in 3h</span><span>👥 1.2k registered</span></div>
+          <div class="contest-timer">Starts: 18 Mar, 09:00</div>
+          <div class="contest-tags"><span class="c-tag">Strings</span><span class="c-tag">Sorting</span></div>
+          <button class="btn btn-outline btn-full" onclick="joinContest('Daily Challenge')">Register Now</button>
+        </div>
+      </div>
+      <div class="contest-card">
+        <div class="contest-banner" style="background:linear-gradient(90deg,var(--green),#0d9488)"></div>
+        <div class="contest-body">
+          <div class="contest-status status-upcoming">🟡 UPCOMING</div>
+          <div class="contest-title">Monthly Championship – March</div>
+          <div class="contest-meta"><span>⏱️ Starts in 13 days</span><span>👥 3k+ expected</span></div>
+          <div class="contest-timer">Starts: 30 Mar, 10:00</div>
+          <div class="contest-tags"><span class="c-tag">All Topics</span><span class="c-tag badge-red">Expert Level</span></div>
+          <button class="btn btn-outline btn-full" onclick="joinContest('Monthly Championship')">Register</button>
+        </div>
+      </div>
+      <div class="contest-card" style="opacity:.65">
+        <div class="contest-banner" style="background:var(--gray-200)"></div>
+        <div class="contest-body">
+          <div class="contest-status status-ended">⚫ ENDED</div>
+          <div class="contest-title">Weekly Code Sprint #13</div>
+          <div class="contest-meta"><span>🏁 Ended 2 days ago</span><span>👥 912 participated</span></div>
+          <div class="contest-timer" style="color:var(--gray-400)">Your rank: #23</div>
+          <div class="contest-tags"><span class="c-tag">Loops</span><span class="c-tag">Functions</span></div>
+          <button class="btn btn-outline btn-full" onclick="showToast('Results loaded for Weekly #13','info')">View Results</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer><p>© 2026 <strong>CodeMaster</strong> — All rights reserved.</p></footer>
+<div class="toast" id="toast"></div>
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="document.getElementById('modal').classList.remove('open')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    <div class="modal-title" id="modal-title">Join Contest</div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<script src="nav.js"></script>
+<script>
+CM.requireAuth();
+renderNav('contest');
+initChatbot();
+
+let remaining = 6323;
+setInterval(() => {
+  if (remaining <= 0) return;
+  remaining--;
+  const h = Math.floor(remaining/3600), m = Math.floor((remaining%3600)/60), s = remaining%60;
+  const el = document.getElementById('timer1');
+  if (el) el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}, 1000);
+
+function joinContest(name) {
+  document.getElementById('modal-title').textContent = '🏆 ' + name;
+  document.getElementById('modal-body').innerHTML =
+    '<p style="color:var(--gray-500);margin-bottom:1.25rem;line-height:1.65">You're about to join <strong>' + name + '</strong>. Your score will be tracked on the leaderboard.</p>' +
+    '<button class="btn btn-primary btn-full" onclick="confirmJoin('' + name.replace(/'/g,"\\'") + '')">Confirm & Enter Contest</button>';
+  document.getElementById('modal').classList.add('open');
+}
+
+async function confirmJoin(name) {
+  document.getElementById('modal').classList.remove('open');
+  const r = await CM.joinContest(name);
+  if (r.ok) {
+    showToast('🎉 Contest joined! Good luck!', 'success');
+  } else {
+    showToast(r.data.error || 'Could not join contest', 'error');
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self Test – CodeMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.st-wrap { max-width: 800px; margin: 0 auto; padding: 2.5rem 2rem; }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .85rem; margin-bottom: 2rem; }
+.topic-card {
+  background: var(--white); border: 2px solid var(--gray-100); border-radius: var(--radius);
+  padding: 1.1rem; text-align: center; cursor: pointer; transition: .2s; user-select: none;
+}
+.topic-card:hover { border-color: var(--blue-mid); transform: translateY(-2px); }
+.topic-card.selected { border-color: var(--blue); background: var(--blue-pale); }
+.topic-card .t-icon { font-size: 1.4rem; margin-bottom: .4rem; }
+.topic-card .t-name { font-size: .83rem; font-weight: 600; }
+.topic-card .t-count { font-size: .72rem; color: var(--gray-400); margin-top: .2rem; }
+
+/* Quiz */
+.quiz-card { background: var(--white); border: 1.5px solid var(--gray-100); border-radius: var(--radius-xl); padding: 2rem; box-shadow: var(--shadow); }
+.quiz-prog-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+.quiz-prog-bar { flex: 1; height: 7px; background: var(--gray-100); border-radius: 100px; overflow: hidden; }
+.quiz-prog-fill { height: 100%; background: linear-gradient(90deg, var(--blue), #60a5fa); border-radius: 100px; transition: .4s; }
+.quiz-q-label { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--gray-400); white-space: nowrap; }
+.topic-pill { font-family: 'JetBrains Mono', monospace; font-size: .72rem; display: inline-block; padding: .2rem .65rem; border-radius: 100px; margin-bottom: .85rem; }
+
+.quiz-question { font-size: 1.08rem; font-weight: 700; line-height: 1.55; margin-bottom: 1.5rem; color: var(--gray-900); }
+.quiz-opts { display: flex; flex-direction: column; gap: .65rem; margin-bottom: 1.5rem; }
+.quiz-opt {
+  background: var(--gray-50); border: 1.5px solid var(--gray-100); border-radius: var(--radius);
+  padding: .9rem 1.1rem; cursor: pointer; transition: .2s; font-size: .93rem; font-weight: 500;
+}
+.quiz-opt:hover { border-color: var(--blue-mid); background: var(--blue-pale); }
+.quiz-opt.selected { border-color: var(--blue); background: var(--blue-pale); color: var(--blue); font-weight: 600; }
+
+/* Result */
+.result-card { background: var(--white); border: 1.5px solid var(--gray-100); border-radius: var(--radius-xl); padding: 2.5rem; box-shadow: var(--shadow); text-align: center; }
+.result-score { font-size: 4.5rem; font-weight: 900; color: var(--blue); letter-spacing: -3px; line-height: 1; }
+.result-total { font-size: 1rem; color: var(--gray-400); margin-bottom: 1rem; }
+.level-badge { display: inline-block; padding: .5rem 1.5rem; border-radius: 100px; font-weight: 800; font-size: 1rem; margin: .75rem 0; }
+.level-slow { background: #fee2e2; color: var(--red); }
+.level-intermediate { background: #fef3c7; color: #d97706; }
+.level-advanced { background: #d1fae5; color: #059669; }
+
+.breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; text-align: left; }
+@media(max-width: 500px) { .breakdown-grid { grid-template-columns: 1fr; } }
+.breakdown-card { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius); padding: 1rem; }
+.breakdown-card h4 { font-size: .83rem; color: var(--gray-400); margin-bottom: .65rem; font-weight: 600; }
+.b-item { font-size: .85rem; padding: .3rem 0; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; gap: .4rem; }
+.b-item:last-child { border-bottom: none; }
+.b-strength { color: #059669; }
+.b-weak { color: var(--red); }
+
+.suggestion-box { background: var(--blue-pale); border: 1.5px solid var(--blue-mid); border-radius: var(--radius-lg); padding: 1.25rem; margin-top: 1.5rem; text-align: left; }
+.suggestion-box h4 { color: var(--blue); font-weight: 700; margin-bottom: .5rem; }
+.suggestion-box p { font-size: .88rem; color: var(--gray-600); line-height: 1.65; }
+</style>
+</head>
+<body>
+<nav class="navbar" id="main-nav"></nav>
+<div class="page-main">
+  <div class="page-header">
+    <div class="page-header-inner">
+      <span class="page-header-label">// SELF TEST</span>
+      <h1>🧠 Adaptive Self Test</h1>
+      <p>50+ randomized questions — discover your strengths, weaknesses and knowledge level</p>
+    </div>
+  </div>
+
+  <div class="st-wrap">
+    <!-- TOPIC SELECT -->
+    <div id="st-select">
+      <div style="margin-bottom:1.5rem">
+        <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:.4rem">Select Topics to Test</h2>
+        <p style="color:var(--gray-400);font-size:.88rem">Click to toggle. Leave all selected for a full test.</p>
+      </div>
+      <div class="topic-grid">
+        <div class="topic-card selected" data-topic="arrays" onclick="toggleTopic(this)"><div class="t-icon">📦</div><div class="t-name">Arrays</div><div class="t-count">7 questions</div></div>
+        <div class="topic-card selected" data-topic="functions" onclick="toggleTopic(this)"><div class="t-icon">⚙️</div><div class="t-name">Functions</div><div class="t-count">6 questions</div></div>
+        <div class="topic-card selected" data-topic="loops" onclick="toggleTopic(this)"><div class="t-icon">🔄</div><div class="t-name">Loops</div><div class="t-count">6 questions</div></div>
+        <div class="topic-card selected" data-topic="strings" onclick="toggleTopic(this)"><div class="t-icon">📝</div><div class="t-name">Strings</div><div class="t-count">6 questions</div></div>
+        <div class="topic-card selected" data-topic="recursion" onclick="toggleTopic(this)"><div class="t-icon">♻️</div><div class="t-name">Recursion</div><div class="t-count">5 questions</div></div>
+        <div class="topic-card selected" data-topic="oop" onclick="toggleTopic(this)"><div class="t-icon">🧩</div><div class="t-name">OOP</div><div class="t-count">5 questions</div></div>
+        <div class="topic-card selected" data-topic="sorting" onclick="toggleTopic(this)"><div class="t-icon">🔢</div><div class="t-name">Sorting</div><div class="t-count">5 questions</div></div>
+        <div class="topic-card selected" data-topic="ds" onclick="toggleTopic(this)"><div class="t-icon">🗂️</div><div class="t-name">Data Structures</div><div class="t-count">8 questions</div></div>
+      </div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="startTest()" style="min-width:200px;padding:.85rem 2rem">🚀 Start Test (10 Questions)</button>
+        <button class="btn btn-outline" onclick="selectAll()">Select All</button>
+        <button class="btn btn-outline" onclick="clearAll()">Clear All</button>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="st-quiz" style="display:none">
+      <div class="quiz-card">
+        <div class="quiz-prog-header">
+          <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="q-fill" style="width:0"></div></div>
+          <div class="quiz-q-label" id="q-counter">1 / 10</div>
+        </div>
+        <div class="topic-pill badge badge-blue" id="q-topic">Arrays</div>
+        <div class="quiz-question" id="q-text">Question</div>
+        <div class="quiz-opts" id="q-opts"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span id="q-answered" style="font-size:.82rem;color:var(--gray-400)"></span>
+          <button class="btn btn-primary" id="q-next" onclick="nextQ()" disabled>Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="st-result" style="display:none">
+      <div class="result-card">
+        <p style="color:var(--gray-400);font-size:.9rem;margin-bottom:.5rem">Your Score</p>
+        <div class="result-score" id="r-score">0%</div>
+        <div class="result-total" id="r-total">0 / 10 correct</div>
+        <div class="level-badge" id="r-level">Intermediate</div>
+        <p id="r-desc" style="color:var(--gray-500);font-size:.9rem;line-height:1.65;max-width:480px;margin:0 auto .5rem"></p>
+        <div class="breakdown-grid" id="r-breakdown"></div>
+        <div class="suggestion-box" id="r-suggest"></div>
+        <div style="display:flex;gap:1rem;justify-content:center;margin-top:2rem;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="window.location.href='learn.html'">📚 Go to Learning →</button>
+          <button class="btn btn-outline" onclick="retake()">🔄 Retake Test</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer><p>© 2026 <strong>CodeMaster</strong> — All rights reserved.</p></footer>
+<div class="toast" id="toast"></div>
+<script src="nav.js"></script>
+<script>
+CM.requireAuth();
+renderNav('selftest');
+initChatbot();
+
+const ALL_Q = [
+  {topic:'arrays',q:'What is the time complexity of accessing an array element by index?',opts:['O(n)','O(1)','O(log n)','O(n²)'],ans:1},
+  {topic:'arrays',q:'Which method adds an element to the END of an array in JavaScript?',opts:['unshift()','push()','splice()','concat()'],ans:1},
+  {topic:'arrays',q:'What does arr.length return for arr = [1,2,3,4,5]?',opts:['4','5','6','undefined'],ans:1},
+  {topic:'arrays',q:'How do you create an array of 5 zeros in JavaScript?',opts:['new Array(5).fill(0)','Array.create(5,0)','[0]*5','Array.zeros(5)'],ans:0},
+  {topic:'arrays',q:'What is the result of [1,2,3].reverse()?',opts:['[3,2,1]','[1,2,3]','Error','[2,1,3]'],ans:0},
+  {topic:'arrays',q:'Which sort has best average-case O(n log n)?',opts:['Bubble Sort','Insertion Sort','Merge Sort','Selection Sort'],ans:2},
+  {topic:'arrays',q:'What does arr.slice(1,3) return for arr=[10,20,30,40]?',opts:['[20,30,40]','[20,30]','[10,20]','[30,40]'],ans:1},
+  {topic:'functions',q:'What is a "pure function"?',opts:['No parameters','Always same output for same input + no side effects','Only returns void','A recursive function'],ans:1},
+  {topic:'functions',q:'What is a closure in JavaScript?',opts:['A function inside a loop','A function accessing outer scope variables','A class method','An anonymous function'],ans:1},
+  {topic:'functions',q:'What does "return" do in a function?',opts:['Ends program','Outputs to console','Exits function returning a value','Throws error'],ans:2},
+  {topic:'functions',q:'What is an arrow function in JavaScript?',opts:['A function pointer','Shorthand syntax using =>','A recursive function','A generator'],ans:1},
+  {topic:'functions',q:'What is a "callback function"?',opts:['No return value','Passed as argument to another function','Calls itself','A constructor'],ans:1},
+  {topic:'functions',q:'Difference between arguments and parameters?',opts:['No difference','Parameters in definition; arguments in call','Arguments in definition; parameters in call','None'],ans:1},
+  {topic:'loops',q:'How many times does this run? for(let i=0;i<5;i++){}',opts:['4','5','6','Infinite'],ans:1},
+  {topic:'loops',q:'Which loop runs at least once?',opts:['for','while','do-while','for...of'],ans:2},
+  {topic:'loops',q:'What does "break" do inside a loop?',opts:['Skips iteration','Exits loop entirely','Restarts loop','Causes error'],ans:1},
+  {topic:'loops',q:'What does "continue" do in a loop?',opts:['Exits loop','Restarts loop','Skips to next iteration','Pauses'],ans:2},
+  {topic:'loops',q:'What is an infinite loop?',opts:['Runs 1000 times','Condition never becomes false','Loop inside function','Nested loop'],ans:1},
+  {topic:'loops',q:'Which is NOT a valid JS loop?',opts:['for','foreach','do-while','while'],ans:1},
+  {topic:'strings',q:'In Python, what does "Hello"[1] return?',opts:['H','e','He','Error'],ans:1},
+  {topic:'strings',q:'What is string concatenation?',opts:['Splitting','Joining strings','Reversing','Comparing'],ans:1},
+  {topic:'strings',q:'What does "Hello World".toLowerCase() return?',opts:['HELLO WORLD','hello world','Hello world','unchanged'],ans:1},
+  {topic:'strings',q:'What does .trim() do?',opts:['Removes inner spaces','Removes leading/trailing whitespace','Converts lowercase','Splits string'],ans:1},
+  {topic:'strings',q:'What does "abc".includes("b") return?',opts:['0','true','1','b'],ans:1},
+  {topic:'strings',q:'How to get JS string length?',opts:['str.size()','str.count()','str.length','len(str)'],ans:2},
+  {topic:'recursion',q:'What MUST every recursive function have?',opts:['A loop','A base case','Multiple params','Return type'],ans:1},
+  {topic:'recursion',q:'No base case in recursion causes?',opts:['Returns null','Stack overflow','Returns 0','Compiles fine'],ans:1},
+  {topic:'recursion',q:'What is the factorial of 0?',opts:['0','1','undefined','Error'],ans:1},
+  {topic:'recursion',q:'fib(5)=fib(4)+fib(3). What is fib(1)?',opts:['0','1','2','3'],ans:1},
+  {topic:'recursion',q:'Which data structure manages recursive calls?',opts:['Queue','Heap','Stack','Tree'],ans:2},
+  {topic:'oop',q:'What is encapsulation?',opts:['Hiding data inside a class','Inheriting from parent','Creating objects','Overriding'],ans:0},
+  {topic:'oop',q:'What is inheritance?',opts:['Copying code','Child acquires parent properties','Hiding implementation','Overloading'],ans:1},
+  {topic:'oop',q:'What is polymorphism?',opts:['One method multiple behaviors','Creating classes','Hiding data','Memory management'],ans:0},
+  {topic:'oop',q:'What is a constructor?',opts:['Destructor','Initializes an object','Static method','Interface'],ans:1},
+  {topic:'oop',q:'What does "this" refer to in a class method?',opts:['Parent class','Current object instance','Global scope','The method itself'],ans:1},
+  {topic:'sorting',q:'Worst-case time of Bubble Sort?',opts:['O(n)','O(n log n)','O(n²)','O(log n)'],ans:2},
+  {topic:'sorting',q:'Most standard library sorts use?',opts:['Bubble Sort','Selection Sort','TimSort/IntroSort','Insertion Sort'],ans:2},
+  {topic:'sorting',q:'Best-case complexity of Insertion Sort?',opts:['O(n²)','O(n log n)','O(n)','O(1)'],ans:2},
+  {topic:'sorting',q:'QuickSort uses which strategy?',opts:['Dynamic Programming','Divide and Conquer','Greedy','Backtracking'],ans:1},
+  {topic:'sorting',q:'What is a stable sort?',opts:['Works on any input','Preserves order of equal elements','O(1) space','In-place only'],ans:1},
+  {topic:'ds',q:'LIFO data structure?',opts:['Queue','Stack','Linked List','Tree'],ans:1},
+  {topic:'ds',q:'FIFO data structure?',opts:['Stack','Queue','Array','Graph'],ans:1},
+  {topic:'ds',q:'Average search in Hash Table?',opts:['O(n)','O(log n)','O(1)','O(n²)'],ans:2},
+  {topic:'ds',q:'In BST smaller values go to?',opts:['Right subtree','Left subtree','Root','Random'],ans:1},
+  {topic:'ds',q:'What is a linked list?',opts:['Fixed-size array','Nodes each pointing to next','Hash map','Binary tree'],ans:1},
+  {topic:'ds',q:'What is a graph?',opts:['Chart type','Vertices and edges collection','Sorted array','Type of tree'],ans:1},
+  {topic:'ds',q:'BFS stands for?',opts:['Binary Fast Search','Breadth First Search','Balanced File System','Best First Sort'],ans:1},
+  {topic:'ds',q:'DFS stands for?',opts:['Data File System','Depth First Search','Dynamic Function Stack','Direct First Sort'],ans:1},
+  {topic:'ds',q:'What does a heap guarantee?',opts:['Sorted order','Max/Min at root','Fast search','Sequential access'],ans:1},
+];
+
+let questions = [], current = 0, answers = [];
+
+function toggleTopic(el) { el.classList.toggle('selected'); }
+function selectAll() { document.querySelectorAll('.topic-card').forEach(t => t.classList.add('selected')); }
+function clearAll() { document.querySelectorAll('.topic-card').forEach(t => t.classList.remove('selected')); }
+
+function startTest() {
+  const sel = [...document.querySelectorAll('.topic-card.selected')].map(t => t.dataset.topic);
+  let pool = sel.length ? ALL_Q.filter(q => sel.includes(q.topic)) : ALL_Q;
+  if (!pool.length) { showToast('Select at least one topic', 'error'); return; }
+  questions = pool.sort(() => Math.random() - 0.5).slice(0, 10);
+  current = 0; answers = [];
+  document.getElementById('st-select').style.display = 'none';
+  document.getElementById('st-result').style.display = 'none';
+  document.getElementById('st-quiz').style.display = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  const q = questions[current];
+  const pct = (current / questions.length) * 100;
+  document.getElementById('q-fill').style.width = pct + '%';
+  document.getElementById('q-counter').textContent = `${current+1} / ${questions.length}`;
+  const topicLabels = {arrays:'📦 Arrays',functions:'⚙️ Functions',loops:'🔄 Loops',strings:'📝 Strings',recursion:'♻️ Recursion',oop:'🧩 OOP',sorting:'🔢 Sorting',ds:'🗂️ Data Structures'};
+  document.getElementById('q-topic').textContent = topicLabels[q.topic] || q.topic;
+  document.getElementById('q-text').textContent = `${current+1}. ${q.q}`;
+  document.getElementById('q-opts').innerHTML = q.opts.map((o, i) => `
+    <div class="quiz-opt" onclick="selectOpt(${i}, this)">${String.fromCharCode(65+i)}. ${o}</div>`).join('');
+  document.getElementById('q-next').disabled = true;
+  document.getElementById('q-answered').textContent = '';
+}
+
+function selectOpt(idx, el) {
+  document.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[current] = idx;
+  document.getElementById('q-next').disabled = false;
+  document.getElementById('q-answered').textContent = '✓ Answer selected';
+}
+
+function nextQ() {
+  if (answers[current] === undefined) { showToast('Select an answer', 'error'); return; }
+  current++;
+  if (current >= questions.length) showResult();
+  else renderQ();
+}
+
+function showResult() {
+  document.getElementById('st-quiz').style.display = 'none';
+  document.getElementById('st-result').style.display = 'block';
+  let correct = 0;
+  const ts = {};
+  questions.forEach((q, i) => {
+    if (!ts[q.topic]) ts[q.topic] = { c: 0, t: 0 };
+    ts[q.topic].t++;
+    if (answers[i] === q.ans) { correct++; ts[q.topic].c++; }
+  });
+  const pct = Math.round((correct / questions.length) * 100);
+  document.getElementById('r-score').textContent = pct + '%';
+  document.getElementById('r-total').textContent = `${correct} / ${questions.length} correct`;
+
+  let level, lvlClass, desc, suggest;
+  if (pct < 40) {
+    level = '🌱 Slow Learner'; lvlClass = 'level-slow';
+    desc = "You're just starting out! Focus on fundamentals — strong basics will unlock everything else.";
+    suggest = '📘 Start with Easy materials. Short concept videos + lots of simple practice problems will build your confidence fast.';
+  } else if (pct < 70) {
+    level = '📈 Intermediate'; lvlClass = 'level-intermediate';
+    desc = "Good foundation! You understand the basics but have gaps to fill. Consistent practice will push you to Advanced.";
+    suggest = '📙 Mix Easy + Medium problems. Focus on your weak topics below and practice them daily for 2 weeks.';
+  } else {
+    level = '🚀 Advanced'; lvlClass = 'level-advanced';
+    desc = "Excellent! You have strong programming knowledge. Challenge yourself with Hard problems and live coding contests.";
+    suggest = '📗 Advanced topics + competitive programming + live contests will take you to the expert level.';
+  }
+
+  const lb = document.getElementById('r-level');
+  lb.textContent = level; lb.className = 'level-badge ' + lvlClass;
+  document.getElementById('r-desc').textContent = desc;
+
+  const strengths = [], weaknesses = [];
+  const topicNames = {arrays:'Arrays',functions:'Functions',loops:'Loops',strings:'Strings',recursion:'Recursion',oop:'OOP',sorting:'Sorting',ds:'Data Structures'};
+  Object.entries(ts).forEach(([t, s]) => {
+    const p = (s.c / s.t) * 100;
+    const n = topicNames[t] || t;
+    if (p >= 60) strengths.push({ n, p });
+    else weaknesses.push({ n, p });
+  });
+
+  document.getElementById('r-breakdown').innerHTML = `
+    <div class="breakdown-card">
+      <h4>✅ Strengths</h4>
+      ${strengths.map(s=>`<div class="b-item b-strength">✓ ${s.n} (${Math.round(s.p)}%)</div>`).join('') || '<div class="b-item" style="color:var(--gray-400)">Keep practicing to find strengths</div>'}
+    </div>
+    <div class="breakdown-card">
+      <h4>⚠️ Needs Work</h4>
+      ${weaknesses.map(w=>`<div class="b-item b-weak">✗ ${w.n} (${Math.round(w.p)}%)</div>`).join('') || '<div class="b-item" style="color:#059669">🎉 No major weaknesses!</div>'}
+    </div>`;
+
+  document.getElementById('r-suggest').innerHTML = `<h4>🎓 Personalized Recommendation</h4><p>${suggest}</p>
+    ${weaknesses.length ? `<p style="margin-top:.5rem;font-size:.82rem;color:var(--gray-500)">Focus topics: <strong>${weaknesses.map(w=>w.n).join(', ')}</strong></p>` : ''}`;
+
+  // Save level to backend
+  const levelKey = pct < 40 ? 'slow' : pct < 70 ? 'intermediate' : 'advanced';
+  const strengths_list  = strengths.map(s => s.n);
+  const weaknesses_list = weaknesses.map(w => w.n);
+  CM.submitSelfTest({
+    score_pct:  pct,
+    correct:    correct,
+    total:      questions.length,
+    level:      levelKey,
+    strengths:  strengths_list,
+    weaknesses: weaknesses_list,
+  }).then(r => {
+    if (!r.ok) showToast('Could not save result to server', 'error');
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function retake() {
+  document.getElementById('st-result').style.display = 'none';
+  document.getElementById('st-select').style.display = 'block';
+}
+</script>
+</body>
+</html>

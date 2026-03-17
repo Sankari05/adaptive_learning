@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login – CodeMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1a56db;--blue-dark:#1044b0;--blue-light:#3b82f6;--blue-pale:#eff6ff;--blue-mid:#dbeafe;--white:#ffffff;--off-white:#f8fafc;--gray-50:#f1f5f9;--gray-100:#e2e8f0;--gray-200:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;--gray-700:#334155;--gray-900:#0f172a;--green:#10b981;--red:#ef4444;--shadow:0 4px 16px rgba(26,86,219,.10);--shadow-lg:0 12px 40px rgba(26,86,219,.15);--radius:12px;--radius-lg:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:'Outfit',sans-serif;background:var(--off-white);color:var(--gray-900);min-height:100vh}
+.page-wrap{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:900px){.page-wrap{grid-template-columns:1fr}.left-panel{display:none}}
+.left-panel{background:linear-gradient(155deg,var(--blue) 0%,#1e40af 100%);padding:3rem;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.left-panel::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;background:rgba(255,255,255,.07);border-radius:50%}
+.left-panel::after{content:'';position:absolute;bottom:-80px;left:-40px;width:250px;height:250px;background:rgba(255,255,255,.05);border-radius:50%}
+.left-content{position:relative;z-index:1;color:#fff}
+.left-logo{font-size:1.5rem;font-weight:900;margin-bottom:3rem;display:flex;align-items:center;gap:.5rem}
+.left-logo-icon{width:40px;height:40px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.left-content h2{font-size:2.2rem;font-weight:800;line-height:1.2;margin-bottom:1rem;letter-spacing:-1px}
+.left-content p{opacity:.8;line-height:1.7;font-size:1rem;margin-bottom:2.5rem}
+.feature-list{display:flex;flex-direction:column;gap:.85rem}
+.feature-item{display:flex;align-items:center;gap:.75rem;font-size:.9rem;opacity:.9}
+.feature-item-icon{width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.right-panel{display:flex;align-items:center;justify-content:center;padding:2rem;background:var(--white)}
+.auth-card{width:100%;max-width:420px}
+.auth-brand{display:flex;align-items:center;gap:.5rem;margin-bottom:2rem}
+.auth-brand-icon{width:38px;height:38px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.auth-brand-name{font-size:1.25rem;font-weight:900;color:var(--blue);letter-spacing:-.5px}
+.auth-brand-name span{color:var(--gray-700)}
+h1{font-size:1.75rem;font-weight:800;margin-bottom:.4rem;letter-spacing:-.5px}
+.auth-sub{color:var(--gray-400);font-size:.9rem;margin-bottom:2rem}
+.auth-sub a{color:var(--blue);font-weight:600;cursor:pointer}
+.form-group{margin-bottom:1.25rem}
+.form-group label{display:block;font-size:.85rem;font-weight:600;color:var(--gray-700);margin-bottom:.45rem}
+.form-group input{width:100%;background:var(--gray-50);border:1.5px solid var(--gray-100);border-radius:var(--radius);padding:.78rem 1rem;color:var(--gray-900);font-size:.95rem;font-family:'Outfit',sans-serif;outline:none;transition:.2s}
+.form-group input:focus{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 4px rgba(26,86,219,.08)}
+.form-group input.error{border-color:var(--red)}
+.err-msg{font-size:.78rem;color:var(--red);margin-top:.35rem;display:none}
+.err-msg.show{display:block}
+.btn-submit{width:100%;padding:.85rem;background:var(--blue);color:#fff;border:none;border-radius:var(--radius);font-weight:700;font-size:1rem;cursor:pointer;transition:.2s;font-family:'Outfit',sans-serif;margin-top:.5rem}
+.btn-submit:hover{background:var(--blue-dark)}
+.divider{text-align:center;color:var(--gray-400);font-size:.85rem;margin:1.25rem 0;position:relative}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--gray-100)}
+.divider::before{left:0}.divider::after{right:0}
+.btn-guest{width:100%;padding:.78rem;background:transparent;color:var(--gray-500);border:1.5px solid var(--gray-100);border-radius:var(--radius);font-weight:600;font-size:.9rem;cursor:pointer;transition:.2s;font-family:'Outfit',sans-serif}
+.btn-guest:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-pale)}
+.register-link{text-align:center;margin-top:1.5rem;font-size:.88rem;color:var(--gray-500)}
+.register-link a{color:var(--blue);font-weight:700;cursor:pointer}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--white);border:1.5px solid var(--gray-100);border-radius:var(--radius);padding:1rem 1.5rem;font-size:.9rem;box-shadow:var(--shadow-lg);transform:translateY(100px);opacity:0;transition:.3s;z-index:9999;font-weight:500}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:#a7f3d0;color:#059669}
+.toast.error{border-color:#fecaca;color:var(--red)}
+.toast.info{border-color:var(--blue-mid);color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <!-- Left decorative panel -->
+  <div class="left-panel">
+    <div class="left-content">
+      <div class="left-logo"><div class="left-logo-icon">⚡</div>CodeMaster</div>
+      <h2>Welcome Back, Coder! 👋</h2>
+      <p>Log in to access your personalized dashboard, continue your learning path, and compete in live contests.</p>
+      <div class="feature-list">
+        <div class="feature-item"><div class="feature-item-icon">🧠</div>Adaptive self-test with 50+ questions</div>
+        <div class="feature-item"><div class="feature-item-icon">📚</div>Personalized course materials</div>
+        <div class="feature-item"><div class="feature-item-icon">💻</div>Live code editor with test runner</div>
+        <div class="feature-item"><div class="feature-item-icon">🏆</div>Compete in coding contests</div>
+        <div class="feature-item"><div class="feature-item-icon">🤖</div>AI doubt clarification bot</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right auth panel -->
+  <div class="right-panel">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-brand-icon">⚡</div>
+        <div class="auth-brand-name">Code<span>Master</span></div>
+      </div>
+      <h1>Login to Your Account</h1>
+      <p class="auth-sub">New to CodeMaster? <a onclick="window.location.href='register.html'">Create a free account →</a></p>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="you@example.com" autofocus>
+        <div class="err-msg" id="email-err">Please enter a valid email address</div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+        <div class="err-msg" id="pass-err">Password must be at least 6 characters</div>
+      </div>
+      <button class="btn-submit" onclick="doLogin()">Login →</button>
+
+      <div class="divider">or</div>
+      <button class="btn-guest" onclick="window.location.href='index.html'">👀 Continue as Guest (View Only)</button>
+
+      <div class="register-link">Don't have an account? <a onclick="window.location.href='register.html'">Register for free</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="nav.js"></script>
+<script>
+// Redirect if already logged in
+if (CM.getToken() && CM.getUser()) { window.location.href = 'dashboard.html'; }
+
+function showToast(msg, type) {
+  type = type || 'info';
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  let valid = true;
+
+  document.getElementById('email-err').classList.remove('show');
+  document.getElementById('pass-err').classList.remove('show');
+  document.getElementById('login-email').classList.remove('error');
+  document.getElementById('login-pass').classList.remove('error');
+
+  if (!email || !/\S+@\S+\.\S+/.test(email)) {
+    document.getElementById('email-err').classList.add('show');
+    document.getElementById('login-email').classList.add('error');
+    valid = false;
+  }
+  if (!pass || pass.length < 6) {
+    document.getElementById('pass-err').classList.add('show');
+    document.getElementById('login-pass').classList.add('error');
+    valid = false;
+  }
+  if (!valid) return;
+
+  const btn = document.querySelector('.btn-submit');
+  btn.textContent = 'Logging in...'; btn.disabled = true;
+
+  const r = await CM.login(email, pass);
+  btn.textContent = 'Login →'; btn.disabled = false;
+
+  if (!r.ok) {
+    showToast(r.data.error || 'Login failed', 'error');
+    return;
+  }
+
+  showToast('Welcome back, ' + CM.getUser().name + '!', 'success');
+  setTimeout(() => {
+    const redirect = localStorage.getItem('cm_redirect');
+    localStorage.removeItem('cm_redirect');
+    window.location.href = redirect || 'dashboard.html';
+  }, 800);
+}
+</script>
+</body>
+</html>
